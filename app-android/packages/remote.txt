@@ -1,0 +1,2 @@
+# sha256 -> sources: the fahadalijaved/OneOS-files release named on each line (sets-1, sets-2), SourceForge oneos-mirror files/, then Drive ids (OneOS/files, its copies in OneOS/files2..6), written by scripts/release-files.py
+5970952d6399034217bcc56bad6c00a0cb203ea184215ebf46ccd8075bd98482 gh:sets-1,sf,1370EkrLCvqCP1QQ2IdCD3Lczp3rFOhZq,1O20h49Ua1scGnZ2v_B7cr9pm8ShD5vZh,196G83tCPogj-BVgejthy49QOTCrUMiuB,1_oE8zKNIYWYInk7J4s2Y9nsr37LtGAtv,1jQtPuRD2rqHVG6x5UA_DmgSGcOKTnbS1,1McI8zzvjxpEcgVEYxle-k7ZjEgN6jdRw
