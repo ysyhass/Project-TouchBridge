@@ -43,7 +43,7 @@ container with its own zygote and system_server. You switch from the OneOS app a
 **Then:**
 
 1. **Download the app**: `OneOS-5.1-0.2.2.apk` from the
-   [latest release](https://github.com/OllieFallon2/OneOS/releases/latest). Install it on **One UI 9** (not
+   [0.2.2 release](https://github.com/ysyhass/Project-TouchBridge/releases/tag/v0.2.2). Install it on **One UI 9** (not
    from inside One UI 5.1) and allow it in your root manager. The One UI 5.1 files the app needs are
    built into the APK, so it downloads nothing else.
 2. **Get the One UI 5.1 image**: `OneOS_OneUI5.1_S23_S911BXXS3AWIF.img.gz` (4.7 GB).
@@ -135,9 +135,8 @@ Which phones and guest systems are supported is in [docs/compatibility.md](docs/
 ## Building from source
 
 ```sh
-git clone https://github.com/OllieFallon2/OneOS.git
-cd OneOS && git checkout oneui51-app
-cd app-android
+git clone https://github.com/ysyhass/Project-TouchBridge.git
+cd Project-TouchBridge/app-android
 ./gradlew test
 ./gradlew :app:assembleFullRelease -Poneos.packSets=true
 ```
