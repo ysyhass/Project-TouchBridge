@@ -11,17 +11,14 @@ HyperOS, Nothing OS, OxygenOS and more), or another phone, use
 [upstream OneOS](https://github.com/fahadalijaved/OneOS), not this fork.
 
 One UI 9 stays installed. One UI 5.1 lives in a folder on the phone and starts on One UI 9's kernel as a
-container with its own zygote and system_server. You switch from the OneOS app and come back with
-**Back to One UI** (the OneOS app inside One UI 5.1), or by holding **Volume Up + Volume Down** for 3
-seconds.
+container with its own zygote and system_server. You switch from the OneOS app and come back from inside One UI 5.1 (see Getting started).
 
-> [!WARNING]
-> **This fork is very experimental. It frequently crashes at random and can break your phone's data. Do not try this unless you know what you are doing.**
-> OneOS replaces core parts of a running system as root, and running an Android 13 system on Android 17's
-> services is further outside what Samsung ever intended than upstream OneOS. **Back up your accounts and
-> data first, and remove the screen lock (PIN, pattern, password, fingerprint, face) before switching.**
-> Only use a phone you can afford to reset. Nothing here is supported by Samsung or Google, or by the
-> upstream OneOS team: please report problems with this fork here, not upstream.
+> [!NOTE]
+> **This fork is fairly stable.** It may crash sometimes if you push it, but in the developer's own testing
+> it has never crashed, and no data has been lost. Running Android 13 on Android 17 services is still outside
+> what Samsung intended, so back up your accounts and data first, and do not switch with a screen lock set:
+> there is still a chance of a problem. Nothing here is supported by Samsung or Google, or by the upstream
+> OneOS team: please report problems with this fork here, not upstream.
 
 ## Requirements
 
@@ -39,8 +36,8 @@ seconds.
 
 1. **Back up your accounts and data** (Samsung Cloud, Google, Smart Switch, photos).
 2. Make sure your S23 is running OneUI 9 (S911BXXUAGZIF). This port was **only** tested on this version. If you have updated to S911BXXSAGZK4 (November 2026 patch), you will need to downgrade to S911BXXUAGZIF using Odin.
-3. **Remove your screen lock.** Settings › Lock screen › Screen lock type › **None** or **Swipe**. OneOS will
-   not switch while a lock is set.
+3. **Remove your screen lock** (Settings › Lock screen › Screen lock type › **None** or **Swipe**). OneOS will
+   not switch while a lock is set, and we recommend not switching with one set even when it does.
 4. **Root** the phone using DFRoot and keep it charged and cool.
 
 **Then:**
@@ -77,16 +74,15 @@ One UI 5.1's fingerprints and face are held by the phone's secure hardware, not 
 
 ## Known issues
 
+- **com.android.phone asks you to restart, and calls and messages stop working.** The phone app (com.android.phone) can show a message saying you have to restart the phone. The only workaround so far is disabling com.android.phone, and with it disabled, calling and messaging do not work either.
 - **Tap-to-pay does not work.** Samsung Pay (Samsung Wallet) and Google Wallet payments are unavailable in
   One UI 5.1. NFC itself works, but payments run through the phone's secure payment chip, which One UI 9
   controls and which One UI 5.1 is kept away from so that payments keep working in One UI 9. A solution will
   be looked for, but it cannot be promised, given how OneOS runs One UI 5.1 on top of One UI 9.
-- **The first boot after a fresh setup can hang** on the permission controller. This will result in an auto-return to One UI 9. Switch again to One UI 5.1 and the second boot works.
 - **Apps installed before 0.1.9 are not set up for 32-bit apps yet.** A 32-bit app that shows a web page
   inside it (Android System WebView) can crash. Update **Android System WebView** from the Play Store (or
   reinstall the app concerned) and it is set up from then on.
-- **Chrome must be updated from the Play Store** before you use it. The preinstalled version crashes when
-  opened; the Play Store update replaces it and works normally.
+- **Chrome:** on SM-S911U and SM-S911U1 the preinstalled Chrome opens normally. The SM-S911B has not been tested yet.
 - **Missing apps:** Clock, Calculator, Samsung Notes, Voice Recorder, Samsung Internet and Samsung Email
   are not in the image. Install them from the Galaxy Store.
 - **Some apps behave strangely:** I am yet to investigate this further, but apps such as Google Drive do not open correctly. Similarly, TIDAL does not let you sign in and states 'You have been blocked'.
@@ -106,7 +102,7 @@ One UI 5.1's fingerprints and face are held by the phone's secure hardware, not 
 - **Uninstalling system apps such as Messages or Meet fails.** The installer blocks the delete calls on purpose, because a wrong change there could stop system_server. Not changed yet.
 - **Google account verification and adding a second account are not tested** on the current build. Earlier logs show Play services failing device ID attestation (CANNOT_ATTEST_IDS).
 - **Play Integrity reaches only the basic level**, because device ID attestation fails.
-- **The first boot can stall on the permission controller.** RoleService waits about five minutes for a PermissionController that is not ready yet. The existing fix for missing app data runs after boot, which is too late.
+- **The first boot after a fresh setup can hang** on the permission controller. RoleService waits about five minutes for a PermissionController that is not ready yet, and the boot can auto-return to One UI 9. Switching again to One UI 5.1 then boots normally. The existing fix for missing app data runs after boot, which is too late.
 - **Systems can feel slow.** Low-memory kills show memory pressure. The cause is not fully confirmed.
 - **TikTok can still lag.** A background compile change is in, but the lag has not been confirmed fixed.
 - **An in-place return can fail** and fall back to a reboot into One UI 9 when the One UI 5.1 system_server stops.
