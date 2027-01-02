@@ -1,6 +1,6 @@
 # OneOS app: design and implementation plan
 
-> **Project TouchBridge note (2026-12-29):** the app is now called Project TouchBridge (package `com.fahadali.oneos.touchbridge`), and its catalogue lists only One UI 5.1. Other design notes are kept for reference.
+> **Project TouchBridge note (2026-12-29):** the app is now called Project TouchBridge (package `com.fahadali.oneos.touchbridge`), and its catalogue lists One UI 5.1 and RisingOS 9. Other design notes are kept for reference.
 
 
 > **Renamed after 0.3.6:** the stage is `/data/local/tmp/oneos` (was `/data/local/tmp/lineage_stage`), its set-aside copies `oneos.old-<epoch>` / `oneos.trash-<epoch>` (were `lineage_stage.old-*` / `.trash-*`), and the session scripts `oneos_switch.sh`, `guest_prepare.sh`, `guest_start.sh` (were `switch_to_lineage.sh`, `master_prepare.sh`, `master_inner.sh`). The app's root script and `scripts/deploy-phone.sh` rename an old stage and its copies when they are idle.

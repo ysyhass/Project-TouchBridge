@@ -1,1 +1,2 @@
-# oneos-oneui51 fork: the only set is oneui51 (packages/oneui51.sha256). No series.
+# oneos-oneui51 fork: the series lines app/build.gradle.kts reads for -Poneos.series (ApkSeries.kt, ApkSeriesTest).
+risingos oneui51 risingos

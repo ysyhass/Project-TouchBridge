@@ -1144,6 +1144,8 @@ done < "$BASE/svcpid"
 [ "$(getprop init.svc_debug_pid.vold)" = "$(base_prop init.svc_debug_pid.vold)" ] || failsafe "One UI's vold restarted"
 say "Gate A: vold $(awk '$1 == "vold" {print $2}' "$BASE/svcpid") and the other names are still One UI's"
 
+# OneOS: the kernel-log and snapshot watchers belong to the guest session. Stop them here: they kept writing after One UI was back and filled the storage.
+for p in $(pgrep -f oneos_kmsg.sh) $(pgrep -f "cat /proc/kmsg"); do kill $p 2>/dev/null; done
 echo "=== [4/4] $(date +%T) Starting One UI in place ==="
 g=0
 for p in /proc/[0-9]*; do

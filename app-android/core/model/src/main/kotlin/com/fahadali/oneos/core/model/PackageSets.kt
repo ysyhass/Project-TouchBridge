@@ -177,6 +177,7 @@ object PackageSets {
     const val ID_OXYGEN16 = "oxygen16"
     const val ID_ORIGINOS = "originos"
     const val ID_LINEAGE = "lineage"
+    const val ID_RISINGOS = "risingos"
     const val ID_ONEUI95 = "oneui95"
     const val ID_ONEUI95_F8 = "oneui95-f8"
     const val ID_ONEUI95_A16 = "oneui95-a16"
@@ -1234,8 +1235,47 @@ object PackageSets {
         approxBytes = 617_325_247L,
     )
 
-    // oneos-oneui51 fork: only the One UI 5.1 set is offered.
-    val ALL: List<PackageSet> = listOf(ONEUI51)
+    // oneos-oneui51 fork: One UI 5.1 and RisingOS 9.0 are offered.
+    /**
+     * RisingOS 9.0 GAPPS (Android 17, [Images.ID_RISINGOS]), built with make-overlays.sh on this image into
+     * out/overlays_risingos_fast: the guard jars, the guest vold as "gvld" (vold_patched, service.incremental_patched.so),
+     * the signal poll and 21 APEX payloads with gmssystem, presented as on the Pixel-family images. OneOSGuest.apk is a
+     * debug-signed copy of the guest app (the owner chose it for this test build; not the OneOS release key). Not produced by
+     * this build: OneOSBrightnessRange (34), OneOSTabletQs, ims-ext-common and the Samsung Camera tars.
+     * Tethering and cellbroadcast are left out, as for LineageOS.
+     */
+    val RISINGOS = PackageSet(
+        id = ID_RISINGOS,
+        imageId = Images.ID_RISINGOS,
+        sourceDir = "out/overlays_risingos_fast",
+        files = listOf(
+            PackageFile("services_patched.jar", FileRole.GUARD_JAR),
+            PackageFile("framework_patched.jar", FileRole.GUARD_JAR),
+            PackageFile("vold_patched", FileRole.GUARD_EXECUTABLE),
+            PackageFile("service.incremental_patched.so", FileRole.GUARD_LIBRARY),
+            PackageFile("libcamera_client_patched.so", FileRole.GUARD_LIBRARY),
+            PackageFile("telephony-common_patched.jar", FileRole.GUARD_JAR),
+            PackageFile("guards.txt", FileRole.GUARDS),
+            PackageFile("oneos-telephony.jar", FileRole.INJECTION_JAR),
+            PackageFile("oneos-telephony.sha256", FileRole.INJECTION_SHA256),
+            PackageFile("OneOSPhoneInjection.apk", FileRole.RRO),
+            PackageFile("OneOSPixelStatusBar.apk", FileRole.RRO),
+            PackageFile("OneOSFoldCutout.apk", FileRole.RRO),
+            PackageFile("OneOSPixelDoze.apk", FileRole.RRO),
+            PackageFile("OneOSBrightnessRange.apk", FileRole.RRO),
+            PackageFile("OneOSBrightnessRange34.apk", FileRole.RRO),
+            PackageFile("OneOSTabletQs.apk", FileRole.RRO),
+            PackageFile("oneos-apex-requires.txt", FileRole.GUEST_FIX),
+            PackageFile("libbootanimation_preapex_patched.so", FileRole.GUEST_FIX),
+            PackageFile(GUEST_APP, FileRole.GUEST_APP),
+        ) + (COMMON_PAYLOADS + listOf("bt", "nfcservices", "telephonycore", "conscrypt", "profiling", "gmssystem"))
+            .map { PackageFile("${it}_payload.img", FileRole.APEX_PAYLOAD) },
+        omitted = listOf(TETHERING, CELLBROADCAST),
+        approxBytes = 608_468_299L,
+        hasReturnApp = true,
+    )
+
+    val ALL: List<PackageSet> = listOf(ONEUI51, RISINGOS)
 
     fun byId(id: String, sets: List<PackageSet> = ALL): PackageSet? = sets.firstOrNull { it.id == id }
 }

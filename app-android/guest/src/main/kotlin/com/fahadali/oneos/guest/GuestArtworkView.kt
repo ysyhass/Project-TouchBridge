@@ -30,6 +30,7 @@ class GuestArtworkView @JvmOverloads constructor(context: Context, attrs: Attrib
         image?.contains("Lineage", true) == true -> R.drawable.os_lineage
         image?.contains("Oxygen", true) == true -> R.drawable.os_oxygenos
         image?.contains("Origin", true) == true -> R.drawable.os_originos
+image?.contains("Rising", true) == true -> R.drawable.os_risingos
         else -> R.drawable.os_coloros
     })
     fun bindArtwork(resource: Int) {
@@ -44,6 +45,7 @@ class GuestArtworkView @JvmOverloads constructor(context: Context, attrs: Attrib
             R.drawable.os_lineage -> SystemFamily.LINEAGE
             R.drawable.os_oneui -> SystemFamily.ONEUI
             R.drawable.os_pixel -> SystemFamily.PIXEL
+R.drawable.os_risingos -> SystemFamily.RISINGOS
             else -> SystemFamily.COLOROS
         }
         frame()
@@ -68,6 +70,7 @@ class GuestArtworkView @JvmOverloads constructor(context: Context, attrs: Attrib
             SystemFamily.LINEAGE -> R.drawable.os_lineage_header
             SystemFamily.ONEUI -> R.drawable.os_oneui_header
             SystemFamily.PIXEL -> R.drawable.os_pixel_header
+SystemFamily.RISINGOS -> R.drawable.os_risingos_header
             else -> R.drawable.os_coloros_header
         }
         if (rendered != resource) { rendered = resource; setImageResource(resource) }

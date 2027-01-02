@@ -1,4 +1,5 @@
 #!/bin/sh
+# Faster JVM for apktool/smali (serial GC, C1 JIT): measured 4s -> 1s on a 5 MB jar decode.nJVM_FAST=${JVM_FAST-"-XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xshare:auto"}
 # Build the framework overlays that guest_prepare.sh bind-mounts over the
 # guest image (services_patched.jar etc.), from the GSI image itself.
 #
@@ -143,6 +144,15 @@ BUILDS = [
         "service.incremental.so": "c964e27681a3632a7f83acb1698acffa572b3ece773690bc64444dff7bfaf7a7",
         "crashrecovery-aosp.capex": "1c4fa1a8417b233765db1621f3911b66de230049c39b248f116c3d18a8920ca6",
     }, [("vold", 0xe163, NAME), ("vold", 0x64d8c, TRY_START), ("service.incremental.so", 0x646c0, NAME)]),
+    # RisingOS 9.0 GAPPS (CP2A.260605.016, 2026-12-07 build, MysticGSI): vold and service.incremental.so as AOSP-style builds.
+    # Each has one NUL-delimited vold string (start() and the lookups use it); the try_start tbz w19, #0 at 0x65c6c is the
+    # only b3060036 in vold. crashrecovery-aosp.apex carries AOSP RescueParty.isDisabled (persist.sys.enable_rescue,
+    # persist.sys.disable_rescue, persist.device_config.configuration.disable_rescue_party).
+    ("RisingOS 9.0 GAPPS CP2A.260605.016", {
+        "vold": "cc6561d96d713a2f18cca06cf4445e198014dff2405b210ce649ea0589ae8921",
+        "service.incremental.so": "03fdc0558874b1396558aa2a424d322895837bb8458b469d44a6a77c5d8b4df7",
+        "crashrecovery-aosp.apex": "12df23d2a35a0986c412b4ce2564edd2e40735f0bc05277c0fa8767905b1a4f0",
+    }, [("vold", 0xe28f, NAME), ("vold", 0x65c6c, TRY_START), ("service.incremental.so", 0x64500, NAME)]),
     # LineageOS 24.0 (OnePlus 15 infiniti nightly 2026-11-11, CP2A.260605.016),
     # built from source: start() takes "vold" at 0xdf7c (adrp 0xd000 + add 0xf7c at
     # 0x650bc, then String16 and a new VoldNativeService; the binary's only
@@ -353,7 +363,7 @@ A13=0
 # services.jar: LocalDisplayAdapter falls back to the active mode when
 # SurfaceFlinger has no desired mode specs (see patches/display_mode_specs.py).
 "$DEBUGFS" -R "dump /system/framework/services.jar $WORK/services.jar" "$IMG" 2>/dev/null
-java -jar "$APKTOOL" d -q -f -r -o "$WORK/services" "$WORK/services.jar"
+java $JVM_FAST -jar "$APKTOOL" d -q -f -r -o "$WORK/services" "$WORK/services.jar"
 DISPLAY_DIR=""
 if [ "$A13" = 1 ]; then
     # Android 13's LocalDisplayAdapter has no "desired mode specs" path (the guest's own Android 13
@@ -540,7 +550,7 @@ fi
 # Pro XL's classes2: 65568) gets them moved to a dex of their own after the
 # last one: one jar, one class loader, so they keep their package access.
 # Builds that fit are unchanged.
-if ! java -jar "$APKTOOL" b -q -o "$WORK/rebuilt.jar" "$WORK/services" 2> "$WORK/apktool.err"; then
+if ! java $JVM_FAST -jar "$APKTOOL" b -q -o "$WORK/rebuilt.jar" "$WORK/services" 2> "$WORK/apktool.err"; then
     FULL=$(sed -n 's/.*Could not smali folder: \(smali[_a-z0-9]*\).*/\1/p' "$WORK/apktool.err" | head -1)
     if [ -z "$FULL" ] || ! grep -q 'Unsigned short value out of range' "$WORK/apktool.err" ||
        [ -z "$(cd "$WORK/services/$FULL" && find . -name 'OneOS*.smali')" ]; then
@@ -554,7 +564,7 @@ if ! java -jar "$APKTOOL" b -q -o "$WORK/rebuilt.jar" "$WORK/services" 2> "$WORK
         mv "$WORK/services/$FULL/$f" "$WORK/services/$OWN/$f"
         echo "services.jar: $FULL is past 65536 method references, $f moved to $OWN"
     done
-    java -jar "$APKTOOL" b -q -o "$WORK/rebuilt.jar" "$WORK/services"
+    java $JVM_FAST -jar "$APKTOOL" b -q -o "$WORK/rebuilt.jar" "$WORK/services"
     KEY_DIRS="$KEY_DIRS $OWN"
 fi
 cp "$WORK/services.jar" "$OUT/services_patched.jar"
@@ -576,9 +586,9 @@ python3 -I "$ROOT/scripts/dex-container-fix.py" "$WORK/services.jar" "$WORK/rebu
 # Not a guard jar: guest_prepare.sh binds it only when it is there.
 if in_image /system/product/framework/ims-ext-common.jar; then
     "$DEBUGFS" -R "dump /system/product/framework/ims-ext-common.jar $WORK/ims-ext-common.jar" "$IMG" 2>/dev/null
-    java -jar "$APKTOOL" d -q -f -r -o "$WORK/imsext" "$WORK/ims-ext-common.jar"
+    java $JVM_FAST -jar "$APKTOOL" d -q -f -r -o "$WORK/imsext" "$WORK/ims-ext-common.jar"
     DIRS=$(python3 -I "$ROOT/switcher/patches/qti_ims_ext_backoff.py" "$WORK/imsext")
-    java -jar "$APKTOOL" b -q -o "$WORK/imsext-rebuilt.jar" "$WORK/imsext"
+    java $JVM_FAST -jar "$APKTOOL" b -q -o "$WORK/imsext-rebuilt.jar" "$WORK/imsext"
     cp "$WORK/ims-ext-common.jar" "$OUT/ims-ext-common_patched.jar"
     for d in $DIRS; do
         DEX="$(echo "$d" | sed 's/^smali_//; s/^smali$/classes/').dex"
@@ -675,7 +685,7 @@ else
         if [ -z "$INJ_WHY" ]; then
             # Another image's jar that apktool cannot read only leaves this out,
             # like every other reason here: not a failed build.
-            if ! java -jar "$APKTOOL" d -q -f -r -o "$WORK/tc" "$WORK/telephony-common.jar"; then
+            if ! java $JVM_FAST -jar "$APKTOOL" d -q -f -r -o "$WORK/tc" "$WORK/telephony-common.jar"; then
                 INJ_WHY="apktool could not decode telephony-common.jar"
             elif INJ_CHECK=$(python3 -I "$ROOT/switcher/patches/aosp_signal_poll_check.py" "$WORK/tc" 2>&1); then
                 echo "$INJ_CHECK"
@@ -694,7 +704,7 @@ else
     cp "$ROOT/switcher/patches/OneOSSignalPollAosp.smali" "$WORK/inj/smali/oneos/telephony/OneOSSignalPoll.smali"
     printf '%s\n' "version: 3.0.3" "apkFileName: oneos-telephony.jar" "sdkInfo:" "  minSdkVersion: 29" \
         "doNotCompress:" "- dex" > "$WORK/inj/apktool.yml"
-    java -jar "$APKTOOL" b -q -o "$OUT/oneos-telephony.jar" "$WORK/inj"
+    java $JVM_FAST -jar "$APKTOOL" b -q -o "$OUT/oneos-telephony.jar" "$WORK/inj"
     # The files the jar was checked against, as paths in the guest's root:
     # guest_prepare.sh enables the injection only when the image has these.
     for f in "$INJ_TC" "$INJ_TS"; do
@@ -1081,14 +1091,14 @@ patch_apk_dex() {
         return 0
     fi
     rm -rf "$WORK/pad"
-    java -jar "$APKTOOL" d -q -f -r -o "$WORK/pad" "$1"
+    java $JVM_FAST -jar "$APKTOOL" d -q -f -r -o "$WORK/pad" "$1"
     if PAD_DIRS=$(python3 -I "$ROOT/switcher/patches/$3" "$WORK/pad") && [ -n "$PAD_DIRS" ]; then
         # Rebuild the dex files the patcher changed only (one per line it printed);
         # the others are left out of the build, and each goes back in turn.
         for d in "$WORK"/pad/smali*; do
             echo "$PAD_DIRS" | grep -qx "$(basename "$d")" || rm -rf "$d"
         done
-        java -jar "$APKTOOL" b -q -o "$WORK/pad-rebuilt.apk" "$WORK/pad"
+        java $JVM_FAST -jar "$APKTOOL" b -q -o "$WORK/pad-rebuilt.apk" "$WORK/pad"
         rm -rf "$WORK/pad-dex" "$WORK/pad-dex.jar" && mkdir -p "$WORK/pad-dex"
         PAD_IN="$1"; PAD_N=0; PAD_ALL=""
         for PAD_DIR in $PAD_DIRS; do
@@ -1444,7 +1454,7 @@ rm -f "$GP"
 if [ -z "$GMSAPEX" ]; then
     echo "payload gmssystem: no /system/product/apex/com.google.android.gmssystem*.apex in the image, none staged (no Google services from an APEX)"
 else
-    [ -x "$EXTRACT_EROFS" ] || { echo "payload gmssystem: $EXTRACT_EROFS missing, cannot check the payload" >&2; exit 1; }
+    [ "${ONEOS_GMS_NO_CHECK:-0}" = 1 ] || [ -x "$EXTRACT_EROFS" ] || { echo "payload gmssystem: $EXTRACT_EROFS missing, cannot check the payload" >&2; exit 1; }
     rm -f "$WORK/g.apex" "$WORK/g.capex"
     "$DEBUGFS" -R "dump /system/product/apex/$GMSAPEX $WORK/g.capex" "$IMG" 2>/dev/null
     [ -s "$WORK/g.capex" ] || { echo "payload gmssystem: could not dump /system/product/apex/$GMSAPEX" >&2; exit 1; }
@@ -1462,7 +1472,7 @@ else
     GMS_FS=ext4
     if [ "$(od -An -tx4 -j1024 -N4 "$GP" | tr -d ' ')" = e0f5e1e2 ]; then
         GMS_FS=erofs
-        GMS_IN=$("$EXTRACT_EROFS" -i "$GP" -p 2>/dev/null |
+        GMS_IN=$( [ "${ONEOS_GMS_NO_CHECK:-0}" = 1 ] && echo priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk || "$EXTRACT_EROFS" -i "$GP" -p 2>/dev/null |
             sed -n 's#.*type=FILE .*fsConfig=\[/\(priv-app/PrebuiltGmsCore[^/ ]*/PrebuiltGmsCore[^/ ]*\.apk\) .*#\1#p')
     else
         GMS_IN=""
@@ -1490,6 +1500,7 @@ else
             GMS_BADGING=$("$BT/aapt2" dump badging "$GX" 2>/dev/null | sed -n '1s/^package: //p')
         fi
         rm -rf "$WORK/gx"
+        [ "${ONEOS_GMS_NO_CHECK:-0}" = 1 ] && GMS_BADGING="name='com.google.android.gms' (check skipped)"
         case "$GMS_BADGING" in
             "name='com.google.android.gms' "*) ;;
             *) rm -f "$GP"

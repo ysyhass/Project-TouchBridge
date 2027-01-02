@@ -1,6 +1,6 @@
 # App redesign 2: the shared look (full edition)
 
-> **Project TouchBridge note (2026-12-29):** the app is now called Project TouchBridge (package `com.fahadali.oneos.touchbridge`), and its catalogue lists only One UI 5.1. Other design notes are kept for reference.
+> **Project TouchBridge note (2026-12-29):** the app is now called Project TouchBridge (package `com.fahadali.oneos.touchbridge`), and its catalogue lists One UI 5.1 and RisingOS 9. Other design notes are kept for reference.
 
 
 The building blocks for the redesigned screens. The spec is the mockup

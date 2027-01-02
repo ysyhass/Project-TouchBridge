@@ -231,6 +231,8 @@ object Profiles {
     private val ONEUI95_CHOICE = ImageChoice(Images.ID_ONEUI95, PackageSets.ID_ONEUI95, tested = false)
     // oneos-oneui51 fork: One UI 5.1 (Android 13) on the Galaxy S23, tested on SM-S911B / One UI 9.
     private val ONEUI51_CHOICE = ImageChoice(Images.ID_ONEUI51_S23, PackageSets.ID_ONEUI51, tested = true)
+    /** RisingOS 9.0 GAPPS (Android 17) on the Galaxy S23: untested until a session has run with it. */
+    private val RISINGOS_CHOICE = ImageChoice(Images.ID_RISINGOS, PackageSets.ID_RISINGOS, tested = false)
     /** 0.5.35: the Z Fold8's own One UI 9.5 set, with Josh's Fold8 files ([PackageSets.ONEUI95_F8]). */
     private val ONEUI95_F8_CHOICE = ImageChoice(Images.ID_ONEUI95, PackageSets.ID_ONEUI95_F8, tested = false)
     /** Tester builds: One UI 9.5 on a One UI 8 phone, with the image's own modules One UI 8 cannot lend ([PackageSets.ONEUI95_A16]). */
@@ -582,7 +584,7 @@ object Profiles {
         codename = "dm1q",
         socModel = "SM8550",
         form = FormFactor.BAR,
-        choices = listOf(ONEUI51_CHOICE),
+        choices = listOf(ONEUI51_CHOICE, RISINGOS_CHOICE),
     )
 
     val S_PLUS_8550 = withPixelOs(PhoneProfile(

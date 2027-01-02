@@ -33,6 +33,7 @@ class OsArtworkView @JvmOverloads constructor(context: Context, attrs: Attribute
         else if (image?.id == com.fahadali.oneos.core.model.Images.ID_OXYGEN17_PAD) R.drawable.os_coloros else when (image?.family) {
         SystemFamily.PIXEL -> R.drawable.os_pixel
         SystemFamily.PIXELOS -> R.drawable.os_pixelos
+        SystemFamily.RISINGOS -> R.drawable.os_risingos
         SystemFamily.HYPEROS -> R.drawable.os_hyperos
         SystemFamily.NOTHING -> R.drawable.os_nothing
         SystemFamily.INFINITYX -> R.drawable.os_infinity
@@ -53,6 +54,7 @@ class OsArtworkView @JvmOverloads constructor(context: Context, attrs: Attribute
             R.drawable.os_infinity -> SystemFamily.INFINITYX
             R.drawable.os_pixel, R.drawable.os_evox -> SystemFamily.PIXEL
             R.drawable.os_pixelos -> SystemFamily.PIXELOS
+R.drawable.os_risingos -> SystemFamily.RISINGOS
             R.drawable.os_oxygenos -> SystemFamily.OXYGENOS
             R.drawable.os_originos -> SystemFamily.ORIGINOS
             R.drawable.os_lineage -> SystemFamily.LINEAGE
@@ -78,6 +80,7 @@ class OsArtworkView @JvmOverloads constructor(context: Context, attrs: Attribute
             SystemFamily.INFINITYX -> R.drawable.os_infinity_header
             SystemFamily.PIXEL -> R.drawable.os_pixel_header
             SystemFamily.PIXELOS -> R.drawable.os_pixelos_header
+            SystemFamily.RISINGOS -> R.drawable.os_risingos_header
             SystemFamily.OXYGENOS -> R.drawable.os_oxygenos_header
             SystemFamily.ORIGINOS -> R.drawable.os_originos_header
             SystemFamily.LINEAGE -> R.drawable.os_lineage_header

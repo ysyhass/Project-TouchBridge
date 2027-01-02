@@ -47,11 +47,17 @@ class PackageSetsTest {
         assertEquals("out/overlays_x9u_in_r75", xin.sourceDir)
         assertEquals(Images.ID_FIND_X9U_IN, xin.imageId)
         assertEquals("out/overlays_pixel_f8u_r21", pixel.sourceDir)
-        assertEquals(
-            listOf(PackageSets.N6_GLOBAL_F8, n6, PackageSets.X9U_IN_1105_SULTRA, pixel, PackageSets.PIXEL_SULTRA, PackageSets.PIXEL_F8, PackageSets.PIXEL9_SULTRA,
-                PackageSets.INFINITYX, PackageSets.HYPER_F8U, PackageSets.HYPER_HK, PackageSets.NOTHING_F8U, PackageSets.NOTHING_A, PackageSets.OXYGEN16, PackageSets.OXYGEN17_PAD, PackageSets.ORIGINOS, PackageSets.LINEAGE, PackageSets.ONEUI95, PackageSets.ONEUI95_F8, PackageSets.ONEUI95_A16, PackageSets.X9U_IN_1105_A16, PackageSets.PIXELOS, PackageSets.EVOX),
-            PackageSets.ALL,
-        )
+        assertEquals(listOf(PackageSets.ONEUI51, PackageSets.RISINGOS), PackageSets.ALL)
+        // RisingOS 9.0 GAPPS: the set offers the return app, its GmsCore is presented from the gmssystem payload.
+        val risingos = PackageSets.RISINGOS
+        assertEquals("out/overlays_risingos_fast", risingos.sourceDir)
+        assertEquals(Images.ID_RISINGOS, risingos.imageId)
+        assertEquals(PackageSets.ID_RISINGOS, risingos.id)
+        assertTrue(risingos.hasReturnApp)
+        assertTrue(risingos.file(PackageSets.GUEST_APP) != null)
+        assertEquals(1, risingos.files.count { it.role == FileRole.APEX_PAYLOAD && it.name == "gmssystem_payload.img" })
+        assertEquals(21, risingos.files.count { it.role == FileRole.APEX_PAYLOAD })
+        assertEquals(listOf(PackageSets.TETHERING, PackageSets.CELLBROADCAST), risingos.omitted)
         // ColorOS 17 on One UI 8 (0.5.51, testers): the X9U IN files without the One UI 9.5 camera, plus One UI 8's.
         val cos16 = PackageSets.X9U_IN_1105_A16
         assertEquals("out/overlays_x9u_in_1105_a16_r8", cos16.sourceDir)

@@ -56,6 +56,9 @@ val packageSets: Map<String, Pair<File, List<String>>> = linkedMapOf(
     // own Android 13 APEX payloads, EPDG/IWLAN, config) built into app-android/out/oneui51-s911b, pinned by
     // app-android/packages/oneui51.sha256. The session scripts are shipped via sessionScripts below.
     "oneui51" to (File(repoRoot, "out/oneui51-s911b") to emptyList<String>()),
+    // RisingOS 9.0 GAPPS (Android 17, MysticGSI): built by make-overlays.sh into out/overlays_risingos_fast; tethering and
+    // cellbroadcast left out, as for LineageOS. Pinned by app-android/packages/risingos.sha256.
+    "risingos" to (File(repoRoot, "out/overlays_risingos_fast") to listOf("tethering_payload.img", "cellbroadcast_payload.img")),
 )
 // The series downloads (0.4.25): -Poneos.series=<id> packs only the sets that
 // app-android/packages/series.txt lists for it (ApkSeries keeps the same lists,
@@ -551,8 +554,8 @@ android {
         // oneos-oneui51 0.2.1 (219): USB/adb stays alive in One UI 5.1. The guest's UsbDeviceManager left the
         // dwc3 UDC bound-but-detached when it rewrote the shared gadget, so the computer lost the phone and adb
         // died; a host-side keeper re-binds the UDC when it detaches while plugged in (oneos_switch.sh).
-        versionCode = 220
-        versionName = "0.2.2"
+        versionCode = 223
+        versionName = "2.2.3"
         // 0.4.56 (73), TEST CHANNEL ONLY: the Find N6 set's Theme Store logs every OkHttp request and reply (n6g_r7,
         // patches/theme_store_netlog.py) for the owner's "No Data" log; the next public build goes back to n6g_r6.
         // Send to the OneOS team (0.4.29, both editions): the report service's

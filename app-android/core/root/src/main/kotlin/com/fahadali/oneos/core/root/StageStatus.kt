@@ -54,6 +54,7 @@ enum class GuestData {
      * so this word goes first. Never kept for Google's Pixel builds, nor theirs for it.
      */
     PIXELOS,
+    RISINGOS,
     OTHER,
     ;
 
@@ -67,6 +68,7 @@ enum class GuestData {
             OXYGENOS -> SystemFamily.OXYGENOS
             ORIGINOS -> SystemFamily.ORIGINOS
             PIXELOS -> SystemFamily.PIXELOS
+            RISINGOS -> SystemFamily.RISINGOS
             else -> null
         }
 
@@ -163,7 +165,7 @@ data class StageStatus(
             ours -> listOf(RootScript.BeginMode.KEEP, RootScript.BeginMode.ASIDE)
             partial && guest != GuestData.LINEAGEOS -> listOf(RootScript.BeginMode.KEEP, RootScript.BeginMode.ASIDE)
             guest == GuestData.COLOROS || guest == GuestData.PIXEL || guest == GuestData.INFINITYX || guest == GuestData.HYPEROS ||
-                guest == GuestData.OXYGENOS || guest == GuestData.ORIGINOS || guest == GuestData.PIXELOS ->
+                guest == GuestData.OXYGENOS || guest == GuestData.ORIGINOS || guest == GuestData.PIXELOS || guest == GuestData.RISINGOS ->
                 listOf(RootScript.BeginMode.KEEP, RootScript.BeginMode.ASIDE)
             else -> listOf(RootScript.BeginMode.ASIDE)
         }
@@ -404,6 +406,7 @@ data class StageStatus(
                 guestLines.any { it == "packages $INFINITYX_WORD" } -> GuestData.INFINITYX
                 guestLines.any { it == "packages $OXYGENOS_WORD" } -> GuestData.OXYGENOS
                 guestLines.any { it == "packages $ORIGINOS_WORD" } -> GuestData.ORIGINOS
+                guestLines.any { it == "packages org.risingos." } -> GuestData.RISINGOS
                 guestLines.any { it == "packages org.lineageos." } -> GuestData.LINEAGEOS
                 guestLines.any { it == "packages com.oplus." || it == "packages com.coloros." } -> GuestData.COLOROS
                 guestLines.any { it == "packages $PIXEL_WORD" } -> GuestData.PIXEL

@@ -306,6 +306,7 @@ profile_set() {
     a17_on_a16_set "$1" "$2" && return 0
     case "$1 $2" in
         "s-8550 oneui51-s911b") echo oneui51 ;;
+"s-8550 risingos9-gapps") echo risingos ;;
         "f8u coloros17-findn6") echo n6-f8u ;;
         "f8u pixel11fold-yogi") echo pixel-f8u ;;
         "f8u hyperos-lhasa") echo hyper-f8u ;;
@@ -902,6 +903,7 @@ image_raw() {
     fi
     case "$1" in
         oneui51-s911b) echo "9618587648 f810e6adc1dfec31aad5605281b960cd892b2cfe06ff5b18e67dd314d6b616ca" ;;
+risingos9-gapps) echo "4778414080 8d2adaebfce033bb2741bbf6472835316d594d3b18aa782b37008de60ad7498d" ;;
         coloros17-findn6) echo "14829686784 eec6c10581657b17f3164d6f964c749b351c4a7ec07233840da5f6a0ce28a47c" ;;
         coloros17-findx9u-in) echo "14669168640 92c7cd8485dd6ef80d1f5c734ea13a8744510c15b77a18471eb11078df84ddb6" ;;
         coloros17-findx9u-in-1105) echo "14782214144 6c089f2d043d60f34b40dd58ad44f88621163163c1664121753311a115da8d7c" ;;
@@ -927,6 +929,7 @@ image_raw() {
 set_files() {
     case "$1" in
         oneui51) echo "EpdgService_patched.apk OneOSA13Iwlan.apk TetheringGoogle_patched.apk a13.com.android.adbd_payload.img a13.com.android.adservices_payload.img a13.com.android.appsearch_payload.img a13.com.android.art_payload.img a13.com.android.btservices_payload.img a13.com.android.cellbroadcast_payload.img a13.com.android.conscrypt_payload.img a13.com.android.extservices_payload.img a13.com.android.i18n_payload.img a13.com.android.ipsec_payload.img a13.com.android.media.swcodec_payload.img a13.com.android.media_payload.img a13.com.android.mediaprovider_payload.img a13.com.android.neuralnetworks_payload.img a13.com.android.ondevicepersonalization_payload.img a13.com.android.os.statsd_payload.img a13.com.android.permission_payload.img a13.com.android.resolv_payload.img a13.com.android.runtime_payload.img a13.com.android.scheduling_payload.img a13.com.android.sdkext_payload.img a13.com.android.tethering_payload.img a13.com.android.tzdata_payload.img a13.com.android.uwb_payload.img a13.com.android.vndk.v33_payload.img a13.com.android.wifi_payload.img a13.com.google.mainline.primary.libs_payload.img a13.com.samsung.android.ipm_payload.img a13.com.samsung.android.shell_payload.img a13.com.samsung.android.spqr_payload.img a13_apex.txt a13_cgroup.rc a13_vendor_dax-default.xml a13_vendor_saiv_models.tar framework_patched.jar guards.txt libbinder32_patched.so libbinder_patched.so libcamera_client_patched.so libsensorservice_patched.so oneos-apex-requires.txt optics.img service.incremental_patched.so services_patched.jar socket_exec telephony-common_patched.jar vold_patched" ;; # host_installd.table is delivered via the TABLE verb (derived live), not tracked as a set file
+risingos) echo "services_patched.jar framework_patched.jar vold_patched service.incremental_patched.so libcamera_client_patched.so telephony-common_patched.jar guards.txt oneos-telephony.jar oneos-telephony.sha256 OneOSPhoneInjection.apk OneOSGuest.apk OneOSPixelStatusBar.apk OneOSFoldCutout.apk OneOSPixelDoze.apk OneOSBrightnessRange.apk OneOSBrightnessRange34.apk OneOSTabletQs.apk oneos-apex-requires.txt libbootanimation_preapex_patched.so adservices_payload.img appsearch_payload.img art_payload.img bt_payload.img configinfrastructure_payload.img conscrypt_payload.img crashrecovery_payload.img extservices_payload.img healthfitness_payload.img i18n_payload.img mediaprovider_payload.img nfcservices_payload.img ondevicepersonalization_payload.img permission_payload.img profiling_payload.img rkpd_payload.img runtime_payload.img sdkext_payload.img telephonycore_payload.img wifi_payload.img gmssystem_payload.img" ;;
         n6-global-f8) echo "$SET_COMMON oplus-framework_patched.jar OneOSWallpapersFoldGrid.apk cellbroadcast_payload.img framework_patched.jar telephony-common_patched.jar libcamera_client_patched.so samcam.tar Fold8SystemUI.apk Fold8AngleRelay.dex KeKeThemeSpace_patched.apk oplus_odm_ai.tar GlobalVerifiedAddons.tar ColorPanoramicSystemUI.apk" ;;
         n6-f8u) echo "$SET_COMMON oplus-framework_patched.jar OneOSWallpapersFoldGrid.apk cellbroadcast_payload.img framework_patched.jar telephony-common_patched.jar libcamera_client_patched.so samcam.tar Fold8SystemUI.apk Fold8AngleRelay.dex KeKeThemeSpace_patched.apk oplus_odm_ai.tar ColorPanoramicSystemUI.apk" ;;
         x9u-in-1105-sultra) echo "$SET_COMMON oplus-framework_patched.jar cellbroadcast_payload.img framework_patched.jar telephony-common_patched.jar libcamera_client_patched.so samcam.tar KeKeThemeSpace_patched.apk oplus_odm_ai.tar ColorPanoramicSystemUI.apk samcam_a.tar OplusGestureUI_patched.apk OplusGestureUI_patched.apk.src_sha256 framework_patched_oneui95.jar libcamera_client_patched_oneui95.so" ;;
@@ -959,6 +962,7 @@ set_files() {
 set_image() {
     case "$1" in
         oneui51) echo oneui51-s911b ;;
+risingos) echo risingos9-gapps ;;
         n6-global-f8) echo coloros17-findn6 ;;
         n6-f8u) echo coloros17-findn6 ;;
         x9u-in-1105-sultra) echo coloros17-findx9u-in-1105 ;;
@@ -1003,6 +1007,7 @@ image_family() {
         nothingos5-metroid|nothingos5-asteroids) echo nothing ;;
         oxygenos16-cph2745|oxygenos17-opd2514) echo oxygenos ;;
         originos7-pd2609ma) echo originos ;;
+risingos9-gapps) echo risingos ;;
         oneui95-s948b) echo oneui ;;
         *) return 1 ;;
     esac
@@ -1022,6 +1027,8 @@ data_family() {
         echo infinityx
     # LineageOS (0.5.06): its packages without Infinity-X's updater (Infinity-X is
     # Lineage-based, so it is checked first).
+elif grep -q -s -F "org.risingos." "$pk"; then
+echo risingos
     elif grep -q -s -F "org.lineageos.updater" "$pk"; then
         echo lineage
     elif grep -q -s -F "com.oneplus.membership" "$pk"; then

@@ -1,24 +1,17 @@
-# Project TouchBridge (OneOS 5.1)
+# Project TouchBridge
 
-**Run One UI 5.1 next to One UI 9 on the Galaxy S23, and switch between them without flashing anything.**
+**TouchBridge is an experimental project. It runs One UI 5.1 and RisingOS 9 next to One UI 9 on the Galaxy S23, and you switch between them without flashing anything.**
 
 This is a fork of **[OneOS](https://github.com/fahadalijaved/OneOS) by
 [fahadalijaved](https://github.com/fahadalijaved)** and its contributors. Nearly all of the work here is
 theirs: the app, the container switch, the guards that keep One UI's data safe, and the return to One UI.
-This fork adds one thing: it makes the Galaxy S23's own **One UI 5.1 (Android 13)** start as a guest on the
-S23's **One UI 9 (Android 17)**. If you want any of the other systems OneOS supports (ColorOS, Pixel,
-HyperOS, Nothing OS, OxygenOS and more), or another phone, use
-[upstream OneOS](https://github.com/fahadalijaved/OneOS), not this fork.
+This fork adds the guest systems that are not in OneOS mainline: One UI 5.1, the Galaxy S23's own Android 13 One UI, and RisingOS 9.0, an Android 17 system. Both run as guests on One UI 9, the S23's current system. For the other systems OneOS supports (ColorOS, Pixel, HyperOS, Nothing OS, OxygenOS and more), or other phones, use [upstream OneOS](https://github.com/fahadalijaved/OneOS), not this fork.
 
 One UI 9 stays installed. One UI 5.1 lives in a folder on the phone and starts on One UI 9's kernel as a
 container with its own zygote and system_server. You switch from the OneOS app and come back from inside One UI 5.1 (see Getting started).
 
 > [!NOTE]
-> **This fork is fairly stable.** It may crash sometimes if you push it, but in the developer's own testing
-> it has never crashed, and no data has been lost. Running Android 13 on Android 17 services is still outside
-> what Samsung intended, so back up your accounts and data first, and do not switch with a screen lock set:
-> there is still a chance of a problem. Nothing here is supported by Samsung or Google, or by the upstream
-> OneOS team: please report problems with this fork here, not upstream.
+> **TouchBridge is experimental.** Since the lmkd fix, the fork has not crashed inside One UI 5.1 in the developer's own testing, and no data has been lost. RisingOS 9 is boot-tested, but it still freezes and crashes at times. Running Android 13 on Android 17 is outside what Samsung or Google intended, so back up your accounts and data first, and do not switch with a screen lock set. Nothing here is supported by Samsung, Google or the upstream OneOS team: please report problems with this fork here, not upstream.
 
 ## Requirements
 
@@ -42,10 +35,7 @@ container with its own zygote and system_server. You switch from the OneOS app a
 
 **Then:**
 
-1. **Download the app**: `OneOS-5.1-0.2.2.apk` from the
-   [0.2.2 release](https://github.com/ysyhass/Project-TouchBridge/releases/tag/v0.2.2). Install it on **One UI 9** (not
-   from inside One UI 5.1) and allow it in your root manager. The One UI 5.1 files the app needs are
-   built into the APK, so it downloads nothing else.
+1. **Download the app**: `OneOS-2.2.3.apk` from the 2.2.3 release on [GitHub](https://github.com/ysyhass/Project-TouchBridge/releases). Install it on **One UI 9** (not from inside One UI 5.1) and allow it in your root manager. The One UI 5.1 and RisingOS files the app needs are built into the APK for the S23, so it downloads nothing else.
 2. **Get the One UI 5.1 image**: `OneOS_OneUI5.1_S23_S911BXXS3AWIF.img.gz` (4.7 GB).
    - Download: [Google Drive](https://drive.google.com/file/d/14iTH93LWC5YRMcoGWxLfblBffUIYL1GR/view?usp=sharing)
    - Or build it yourself from Samsung's `S911BXXS3AWIF` firmware: see
@@ -72,49 +62,33 @@ files on the phone are refreshed. Your One UI 5.1 apps and data are kept.
 One UI 5.1's fingerprints and face are held by the phone's secure hardware, not in One UI 5.1's data, so
 **Remove OneOS data** does not delete them — delete them in One UI 5.1's Settings first if you want them gone.
 
+## RisingOS 9 guest (experimental)
+
+RisingOS 9.0 GAPPS, which is Android 17, runs as a second guest next to One UI 9. It is boot-tested on the Galaxy S23, with the issues listed under Known issues. How its image is made is in [docs/risingos-image.md](docs/risingos-image.md).
+
+To use it:
+
+1. Install the 2.2.3 app on One UI 9 and allow it in your root manager, as for One UI 5.1.
+2. Download the RisingOS image, OneOS_RisingOS9_GAPPS.img.gz, from [MediaFire](https://www.mediafire.com/file/xs2knwf66e4xfpf/OneOS_RisingOS9_GAPPS.img.gz/file). It is 2279643955 bytes, with SHA-256 45e71ab89b0abe73429f681105ee947c032e0c3d28adb9477c1cf5f7fedd9c75. Or build it from the RisingOS GSI as described in the docs.
+3. In OneOS, open Choose a system and pick the RisingOS 9 card, tap I have the file, pick the image, then Set up. The Download button on that card opens the MediaFire link.
+4. Tap Switch. The first boot takes a few minutes. Back to One UI works the same as for One UI 5.1.
+
+Before a launch, turn on Cool down when hot under Advanced. If it is off, the guest has no heat limiter.
+
 ## Known issues
 
-- **com.android.phone asks you to restart, and calls and messages stop working.** The phone app (com.android.phone) can show a message saying you have to restart the phone. The only workaround so far is disabling com.android.phone, and with it disabled, calling and messaging do not work either.
-- **Tap-to-pay does not work.** Samsung Pay (Samsung Wallet) and Google Wallet payments are unavailable in
-  One UI 5.1. NFC itself works, but payments run through the phone's secure payment chip, which One UI 9
-  controls and which One UI 5.1 is kept away from so that payments keep working in One UI 9. A solution will
-  be looked for, but it cannot be promised, given how OneOS runs One UI 5.1 on top of One UI 9.
-- **Apps installed before 0.1.9 are not set up for 32-bit apps yet.** A 32-bit app that shows a web page
-  inside it (Android System WebView) can crash. Update **Android System WebView** from the Play Store (or
-  reinstall the app concerned) and it is set up from then on.
-- **Chrome:** on SM-S911U and SM-S911U1 the preinstalled Chrome opens normally. The SM-S911B has not been tested yet.
-- **Missing apps:** Clock, Calculator, Samsung Notes, Voice Recorder, Samsung Internet and Samsung Email
-  are not in the image. Install them from the Galaxy Store.
-- **Some apps behave strangely:** I am yet to investigate this further, but apps such as Google Drive do not open correctly. Similarly, TIDAL does not let you sign in and states 'You have been blocked'.
-- **Samsung Pass needs updating** from the Galaxy Store before you set it up. The version in the image fails
-  at the account sign-in step with error 163.
-- **MMS pictures you send** can show as blank on your side; the recipient still gets them.
-- **eSIMs cannot be managed inside One UI 5.1.** An eSIM set up in One UI 9 still works for mobile data in
-  One UI 5.1 and can be chosen as the data SIM, but the SIM manager's eSIMs section stays empty — One UI 5.1
-  cannot list, add, switch or delete eSIM profiles. Add and manage eSIMs from One UI 9; One UI 5.1 then uses
-  any enabled profile automatically. Data-only eSIMs also show no phone number, which is normal. (The phone
-  has no eSIM HAL; Samsung drives the eSIM through the modem, and One UI 5.1's eSIM manager cannot reach it
-  across One UI 9.)
-
-- **Test device only: Morphe apps are installed on the developer test phone.** The guest still runs the Morphe Play services copy, because the test phone has Morphe installed as host apps (app.morphe.android.gms, app.morphe.manager, app.morphe.android.youtube). This is a problem of that test device, not of OneOS itself: OneOS removes the guest-side copies. Uninstalling Morphe from the test phone fixes it. OneOS does not uninstall host apps.
-- **The Zygisk switch is on but does not work.** The zygisk_file SELinux label is not defined in the policy, so Zygisk cannot create its files. Shizuku then cannot get root and falls back to the ADB path.
-- **Shizuku loses its package during a session.** The package manager reports moe.shizuku.privileged.api as unknown and destroys its data. Reinstall Shizuku after the Zygisk policy issue is fixed.
-- **Uninstalling system apps such as Messages or Meet fails.** The installer blocks the delete calls on purpose, because a wrong change there could stop system_server. Not changed yet.
-- **Google account verification and adding a second account are not tested** on the current build. Earlier logs show Play services failing device ID attestation (CANNOT_ATTEST_IDS).
-- **Play Integrity reaches only the basic level**, because device ID attestation fails.
-- **The first boot after a fresh setup can hang** on the permission controller. RoleService waits about five minutes for a PermissionController that is not ready yet, and the boot can auto-return to One UI 9. Switching again to One UI 5.1 then boots normally. The existing fix for missing app data runs after boot, which is too late.
-- **Systems can feel slow.** Low-memory kills show memory pressure. The cause is not fully confirmed.
-- **TikTok can still lag.** A background compile change is in, but the lag has not been confirmed fixed.
-- **An in-place return can fail** and fall back to a reboot into One UI 9 when the One UI 5.1 system_server stops.
-- **Other log issues:** mobile data routes drop, lmkd does not log some low-memory kill events, the watchdog feeder conflicts with system_server, there is a boot-time ANR in PermissionPolicyService, and a root process holds wakelocks without attribution.
-- **Zygisk strings** have no Russian translation yet.
-- **The repository holds local files that should not be committed:** local.properties, a .bak file, a Python cache file, tools/apktool.jar and the mysticgsi folder.
+- **RisingOS freezes and crashes at times.** The logs point to a watchdog collision, with /dev/watchdog held by system_server and persist.vendor.softdog not set. The kernel log is now captured on each session, so the trigger can be confirmed.
+- **The RisingOS Wallpaper Picker is turned off** in the guest, because it crashes when you apply a wallpaper. The stock picker is used instead.
+- **Eight background apps are turned off** in the RisingOS and One UI 5.1 guests after boot, to free memory: Facebook, Telegram, Morphe YouTube, Google Turbo, Google Wellbeing, Google Files, Samsung media search and Samsung Lool.
+- **RisingOS screen lock, fingerprint and face unlock are built in but not yet tested on the phone.** They need a reprepare and a device test. Always-on display and both brightness range overlays are included. The tablet quick settings overlay is included, but not the SystemUI density patch, so tile sizing on tablet-width screens is unchanged.
+- **The Switching to ColorOS overlay text** still appears on some switches. The name is filled in at runtime by Android framework text, and it is not traced yet.
+- **The host thermal HAL and the Samsung media converter HAL** crash at times. Not investigated yet.
 
 ## What changed
 
-Each version is listed in [changelog.md](changelog.md). The current version is 0.2.2.
+Each version is listed in [changelog.md](changelog.md). The current version is 2.2.3.
 
-This fork keeps only the One UI 5.1 system (app-android/packages/oneui51) and the Galaxy S23. The removed system sets are not part of this fork; upstream OneOS 0.5.56 still has them. The host app id is com.fahadali.oneos.touchbridge; the guest app id is com.fahadali.oneos.guest.
+This fork keeps the One UI 5.1 system (app-android/packages/oneui51), the RisingOS 9 system (app-android/packages/risingos) and the Galaxy S23. The removed system sets are not part of this fork; upstream OneOS 0.5.56 still has them. The host app id is com.fahadali.oneos.touchbridge; the guest app id is com.fahadali.oneos.guest.
 
 Which phones and guest systems are supported is in [docs/compatibility.md](docs/compatibility.md).
 

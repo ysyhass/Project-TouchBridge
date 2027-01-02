@@ -1,6 +1,6 @@
 # OneOS SESL9 interface
 
-> **Project TouchBridge note (2026-12-29):** the app is now called Project TouchBridge (package `com.fahadali.oneos.touchbridge`), and its catalogue lists only One UI 5.1. Other design notes are kept for reference.
+> **Project TouchBridge note (2026-12-29):** the app is now called Project TouchBridge (package `com.fahadali.oneos.touchbridge`), and its catalogue lists One UI 5.1 and RisingOS 9. Other design notes are kept for reference.
 
 
 The redesign lives on `codex/oneos-sesl9-redesign`, based on upstream OneOS 0.4.36 (`b5bcc47`, version code 53), matching the supplied `OneOS-0.4.36-fold.apk`. Older local Fold8 experiments remain in named recovery stashes rather than replacing the newer backend.

@@ -4304,6 +4304,8 @@ BR_PIXELOS=0
 grep -q '^ro.custom.version=PixelOS_' "$GUEST_PRODUCT/etc/build.prop" 2>/dev/null && BR_PIXELOS=1
 # 0.5.56: Evolution X the same (owner, A36: "lowest brightness isnt actually lowest ... just like PixelOS didnt").
 grep -q '^ro.evolution.version=' "$GUEST_PRODUCT/etc/build.prop" 2>/dev/null && BR_PIXELOS=1
+# RisingOS 9 (ro.rising.version in the guest system build.prop): like Evolution X, its range overlays go on.
+grep -q '^ro.rising.version=' "$ROOTFS/system/build.prop" 2>/dev/null && BR_PIXELOS=1
 if [ -n "$BR_APK" ] && [ -f "$STAGE/$BR_APK" ] && { [ -f "$GUEST_SYSTEM_EXT/framework/nt-telephony-common.jar" ] || [ $BR_PIXELOS = 1 ]; } &&
    [ "${ONEOS_GUEST_BRIGHTNESS_RANGE:-1}" = 1 ]; then
     rm -f "$STAGE/oem/overlay/OneOSBrightnessRange.apk" "$STAGE/oem/overlay/OneOSBrightnessRange34.apk"

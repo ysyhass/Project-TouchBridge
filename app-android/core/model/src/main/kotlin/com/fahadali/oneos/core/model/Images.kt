@@ -10,7 +10,7 @@ import java.util.Locale
  * packages too, and its updater, com.infinity.updater, tells it apart.
  */
 /** PIXELOS (0.5.35): the PixelOS custom ROM, its own system (card, artwork, guest data), never Google's Pixel builds. */
-enum class SystemFamily { COLOROS, PIXEL, INFINITYX, HYPEROS, NOTHING, OXYGENOS, ORIGINOS, LINEAGE, ONEUI, PIXELOS }
+enum class SystemFamily { COLOROS, PIXEL, INFINITYX, HYPEROS, NOTHING, OXYGENOS, ORIGINOS, LINEAGE, ONEUI, PIXELOS, RISINGOS }
 
 /**
  * One OneOS OS image as friends download it (a gzip of the ext4 system
@@ -67,6 +67,8 @@ data class ImageRef(
      */
     val presentsGms: Boolean = false,
     /** Whose system it is: its guest data is kept only for an image of the same family. */
+    /** Whether the SourceForge mirror holds this image. False: only downloadUrl is offered. */
+    val onSourceForge: Boolean = true,
     val family: SystemFamily,
 ) {
     /**
@@ -74,7 +76,7 @@ data class ImageRef(
      * images/): one file, resumable, from a mirror near the user. [downloadUrl] (the Drive
      * folder) stays the fallback.
      */
-    val mirrorUrl: String get() = "${Images.MIRROR_FILES_URL}$gzName/download"
+    val mirrorUrl: String? get() = if (onSourceForge) "${Images.MIRROR_FILES_URL}$gzName/download" else null
 
     /**
      * A launch may hide Google services (`ONEOS_GUEST_HIDE_GMS=1`, [SessionEnv],
@@ -144,6 +146,8 @@ object Images {
     const val ID_EVOX_GARNET = "evox17-garnet"
     /** oneos-oneui51 fork: the Galaxy S23's own One UI 5.1 (Android 13), recognised but not offered ([NOT_YET]). */
     const val ID_ONEUI51_S23 = "oneui51-s911b"
+    /** RisingOS 9.0 GAPPS (Android 17), ported with MysticGSI: the RisingOS guest. */
+    const val ID_RISINGOS = "risingos9-gapps"
 
     /** Where root stages the unpacked image. */
     const val STAGE_NAME = "system.raw"
@@ -761,7 +765,7 @@ object Images {
         name = "One UI 5.1",
         variant = null,
         blurb = "Samsung's One UI 5.1 (Android 13) from the Galaxy S23 itself, run as a guest on your One UI 9 S23.",
-        downloadUrl = null,
+        downloadUrl = "https://drive.google.com/file/d/14iTH93LWC5YRMcoGWxLfblBffUIYL1GR/view?usp=sharing",
         sdk = 33,
         buildId = "S911BXXS3AWIF",
         gzName = "OneOS_OneUI5.1_S23_S911BXXS3AWIF.img.gz",
@@ -775,11 +779,36 @@ object Images {
         googleServices = true,
         presentsGms = false,
         family = SystemFamily.ONEUI,
+        onSourceForge = false,
     )
 
     // oneos-oneui51 fork: this build offers only the Galaxy S23's own One UI 5.1. Every other OneOS image
     // (ColorOS, Pixel, HyperOS, Nothing, OxygenOS, OriginOS, Lineage, One UI 9.5, PixelOS, EvolutionX) was removed.
-    val ALL: List<ImageRef> = listOf(ONEUI51_S23)
+    val RISINGOS = ImageRef(
+        id = ID_RISINGOS,
+        label = "RisingOS 9.0 GAPPS, Android 17 (MysticGSI port)",
+        shortName = "RisingOS 9",
+        name = "RisingOS 9",
+        variant = "GAPPS",
+        blurb = "RisingOS 9.0 with Google apps on Android 17, ported from the GSI with MysticGSI.",
+        downloadUrl = "https://www.mediafire.com/file/xs2knwf66e4xfpf/OneOS_RisingOS9_GAPPS.img.gz/file",
+        sdk = 37,
+        buildId = "CP2A.260605.016",
+        gzName = "OneOS_RisingOS9_GAPPS.img.gz",
+        gzBytes = 2_279_643_955L,
+        gzSha256 = "45e71ab89b0abe73429f681105ee947c032e0c3d28adb9477c1cf5f7fedd9c75",
+        rawBytes = 4_778_414_080L,
+        rawSha256 = "8d2adaebfce033bb2741bbf6472835316d594d3b18aa782b37008de60ad7498d",
+        testedOn = null,
+        cpuRequired = emptyList(),
+        cpuUsedByApps = emptyList(),
+        googleServices = true,
+        presentsGms = true,
+        family = SystemFamily.RISINGOS,
+        onSourceForge = false,
+    )
+
+    val ALL: List<ImageRef> = listOf(ONEUI51_S23, RISINGOS)
 
     /** Images this build recognises by size and hash but never sets up. None in the oneos-oneui51 fork. */
     val NOT_YET: List<ImageRef> = emptyList()

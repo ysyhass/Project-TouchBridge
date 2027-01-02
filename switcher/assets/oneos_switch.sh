@@ -2781,6 +2781,8 @@ for d in /proc/[0-9]*; do
     [ -d "$d" ] && kill -KILL "$dp" 2>/dev/null
     echo "$(date +%T) switch: stopped dnsmasq pid $dp (exe /system/bin/dnsmasq)"
 done
+# WiFi: keep the WLAN chip (0000:01:00.0) awake for the session; its runtime suspend retries stalled the modem and network.
+echo on > /sys/bus/pci/devices/0000:01:00.0/power/control 2>/dev/null || true
 $BB unshare -m $BB sh "$STAGE/data/guest_start.sh" </dev/null >"$STAGE/data/takeover.log" 2>&1 &
 TAKEOVER_PID=$!
 # Remember the container's mount namespace: return_to_oneui.sh kills exactly
@@ -5335,7 +5337,7 @@ rm -f "$STAGE/heat_cap.active"
 HEAT_CAP=0; [ "${ONEOS_HEAT_CAP:-1}" = 1 ] && HEAT_CAP=1
 GUEST_THERMAL_MAP=0
 # 0.5.56: Evolution X (evox17-*) too, the same Pixel framework and JobScheduler (EvoX audit, 12-01).
-[ "${ONEOS_GUEST_THERMAL_MAP:-1}" = 1 ] && grep -q '^  "image": "\(pixel\|evox\)' "$STAGE/.oneos_stage" 2>/dev/null && GUEST_THERMAL_MAP=1
+[ "${ONEOS_GUEST_THERMAL_MAP:-1}" = 1 ] && grep -q '^  "image": "\(pixel\|evox\|risingos\)' "$STAGE/.oneos_stage" 2>/dev/null && GUEST_THERMAL_MAP=1
 # ColorOS too (0.5.20): Samsung's HAL says SEVERE from 45 C skin, and ColorOS throttles its frames and
 # animations at SEVERE (A36 11-17, charging at 43-45 C: "superrrr laggy"; status NONE live: smooth again).
 [ "${ONEOS_GUEST_THERMAL_MAP:-1}" = 1 ] && [ "$GUEST_OPLUS" = 1 ] && GUEST_THERMAL_MAP=1

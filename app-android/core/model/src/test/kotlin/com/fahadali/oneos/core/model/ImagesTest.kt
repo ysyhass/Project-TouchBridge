@@ -54,10 +54,7 @@ class ImagesTest {
         // image and a launch may hide them
         // (Nothing's are product/priv-app GmsCore, Phonesky, GooglePartnerSetup, GoogleRestore, ConfigUpdater
         // and system_ext/priv-app GoogleServicesFramework: six folders guest_prepare.sh's patterns cover).
-        assertEquals(
-            listOf(n6, xin, pixel, Images.PIXEL_KODIAK, Images.PIXEL_KOMODO, Images.INFINITYX, Images.HYPEROS_HONGKONG, Images.NOTHING_METROID, Images.NOTHING_ASTEROIDS, Images.OXYGEN16, Images.OXYGEN17_PAD, Images.ORIGINOS7, Images.LINEAGE24, Images.ONEUI95, Images.PIXELOS_ONYX, Images.EVOX_GARNET),
-            Images.ALL.filter { it.googleServices },
-        )
+        assertEquals(listOf(Images.RISINGOS), Images.ALL.filter { it.googleServices })
         // 0.5.06: LineageOS 24 has none of its own: its Google apps are One UI's, laid over the guest at session time
         // (guest_google.sh, set "lineage"), as for the ColorOS images, so a launch may hide them (root's IMAGES_GMS)
         // and none is presented from a payload.
@@ -92,16 +89,12 @@ class ImagesTest {
         assertFalse(oneui.gmsHideable)
         assertEquals(SystemFamily.ONEUI, oneui.family)
         // 0.4.73: OriginOS 7 presents the Play services of its own gmssystem payload, as the Pixel images.
-        assertEquals(listOf(pixel, Images.PIXEL_KODIAK, Images.PIXEL_KOMODO, Images.INFINITYX, Images.HYPEROS_HONGKONG, Images.NOTHING_ASTEROIDS, Images.ORIGINOS7, Images.ONEUI95, Images.PIXELOS_ONYX, Images.EVOX_GARNET), Images.ALL.filter { it.presentsGms })
-        assertEquals(listOf(n6, xin, Images.NOTHING_METROID, Images.OXYGEN16, Images.OXYGEN17_PAD, Images.LINEAGE24), Images.ALL.filter { it.gmsHideable })
+        assertEquals(listOf(Images.RISINGOS), Images.ALL.filter { it.presentsGms })
+        assertEquals(emptyList<ImageRef>(), Images.ALL.filter { it.gmsHideable })
         assertTrue(pixel.copy(presentsGms = false).gmsHideable)
-        assertEquals(
-            listOf(n6, xin, pixel, Images.PIXEL_KODIAK, Images.PIXEL_KOMODO, Images.INFINITYX, Images.HYPEROS_LHASA, Images.HYPEROS_HONGKONG, Images.NOTHING_METROID, Images.NOTHING_ASTEROIDS, Images.OXYGEN16,
-                Images.OXYGEN17_PAD, Images.ORIGINOS7, Images.LINEAGE24, Images.ONEUI95, Images.PIXELOS_ONYX, Images.EVOX_GARNET),
-            Images.ALL,
-        )
+        assertEquals(listOf(Images.ONEUI51_S23, Images.RISINGOS), Images.ALL)
         // 0.4.67: OxygenOS 16 is the one SDK 36 image, of its own family; nothing past ARMv8.2 in its core binaries.
-        assertEquals(listOf(Images.OXYGEN16), Images.ALL.filter { it.sdk == 36 })
+        assertEquals(emptyList<ImageRef>(), Images.ALL.filter { it.sdk == 36 })
         assertEquals(SystemFamily.OXYGENOS, Images.OXYGEN16.family)
         assertEquals(emptyList<String>(), Images.OXYGEN16.cpuRequired)
         // HyperOS (docs/hyperos.md): on the shared folder from 0.4.31; its own system family.
@@ -175,15 +168,21 @@ class ImagesTest {
         assertEquals("Find N6", Images.shortName(n6.id))
         assertEquals("not-an-image", Images.shortName("not-an-image"))
         // Guest data stays with its own system (0.3.7): the ColorOS builds and the Pixel images.
-        assertEquals(
-            listOf(
-                SystemFamily.COLOROS, SystemFamily.COLOROS,
-                SystemFamily.PIXEL, SystemFamily.PIXEL, SystemFamily.PIXEL,
-                SystemFamily.INFINITYX, SystemFamily.HYPEROS, SystemFamily.HYPEROS, SystemFamily.NOTHING, SystemFamily.NOTHING, SystemFamily.OXYGENOS, SystemFamily.OXYGENOS, SystemFamily.ORIGINOS, SystemFamily.LINEAGE, SystemFamily.ONEUI, SystemFamily.PIXELOS, // 0.5.35: PixelOS its own family
-                SystemFamily.PIXEL, // 0.5.56: Evolution X in the Pixel family for the A36 test
-            ),
-            Images.ALL.map { it.family },
-        )
+        assertEquals(listOf(SystemFamily.ONEUI, SystemFamily.RISINGOS), Images.ALL.map { it.family })
+        // RisingOS 9.0 GAPPS: its own family, Google services from its gmssystem payload (presented), not hideable.
+        val risingos = Images.RISINGOS
+        assertEquals("risingos9-gapps", risingos.id)
+        assertEquals(37, risingos.sdk)
+        assertEquals("CP2A.260605.016", risingos.buildId)
+        assertEquals("OneOS_RisingOS9_GAPPS.img.gz", risingos.gzName)
+        assertEquals(2_279_643_955L, risingos.gzBytes)
+        assertEquals("45e71ab89b0abe73429f681105ee947c032e0c3d28adb9477c1cf5f7fedd9c75", risingos.gzSha256)
+        assertEquals(4_778_414_080L, risingos.rawBytes)
+        assertEquals("8d2adaebfce033bb2741bbf6472835316d594d3b18aa782b37008de60ad7498d", risingos.rawSha256)
+        assertTrue(risingos.googleServices)
+        assertTrue(risingos.presentsGms)
+        assertFalse(risingos.gmsHideable)
+        assertEquals(SystemFamily.RISINGOS, risingos.family)
         // The Pixel 9 Pro XL image (0.4.22) needs no SVE, unlike the Pixel 11 builds.
         assertEquals(emptyList<String>(), Images.PIXEL_KOMODO.cpuRequired)
         assertEquals(listOf("sve", "sve2"), Images.PIXEL_KODIAK.cpuRequired)
@@ -197,7 +196,7 @@ class ImagesTest {
         // Sizes tell the images apart (the picker identifies by size first).
         val sizes = Images.ALL.flatMap { listOf(it.gzBytes, it.rawBytes) }
         assertEquals(sizes.size, sizes.toSet().size)
-        assertEquals(xin, Images.byGzSize(xin.gzBytes))
+        assertEquals(Images.RISINGOS, Images.byGzSize(Images.RISINGOS.gzBytes))
         assertEquals(n6, Images.byRawSize(14_829_686_784L))
         assertNull(Images.byGzSize(5_290_346_734L))
         assertTrue(xin.rawMatches(xin.rawBytes, xin.rawSha256.uppercase()))

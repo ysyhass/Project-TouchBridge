@@ -1,6 +1,6 @@
 # App redesign: Home, the Switch sheet and Welcome back
 
-> **Project TouchBridge note (2026-12-29):** the app is now called Project TouchBridge (package `com.fahadali.oneos.touchbridge`), and its catalogue lists only One UI 5.1. Other design notes are kept for reference.
+> **Project TouchBridge note (2026-12-29):** the app is now called Project TouchBridge (package `com.fahadali.oneos.touchbridge`), and its catalogue lists One UI 5.1 and RisingOS 9. Other design notes are kept for reference.
 
 
 The spec is the mockup: `Main.dc.html`, `HomeInner.dc.html`, `SwitchSheet.dc.html` and `WelcomeBack.dc.html` in `oneos-notes/2026-10-24/design-canvas`. These screens use the shared pieces in `redesign-2.md`. Everything here is in `app-android/app/src/full`, so OneOS Probe keeps its old Home.

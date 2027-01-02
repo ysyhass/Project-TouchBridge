@@ -17,6 +17,7 @@ Only the Samsung Galaxy S23 is accepted. Other models are refused by the app.
 | Guest | Android | Source | Status |
 | --- | --- | --- | --- |
 | One UI 5.1 | 13 (SDK 33) | Samsung S911BXXS3AWIF firmware, built into the guest image | Experimental (0.2.2) |
+| RisingOS 9 GAPPS | 17 (SDK 37) | RisingOS 9.0 GSI, build 20261207, built with MysticGSI | Experimental. Boot-tested on the Galaxy S23. Lock screen, fingerprint, face, and tablet QS are built in but not yet device-tested. |
 
 ## Limits
 

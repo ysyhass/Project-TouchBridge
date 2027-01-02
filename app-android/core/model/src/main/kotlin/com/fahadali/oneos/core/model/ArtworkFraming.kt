@@ -23,6 +23,7 @@ object ArtworkFraming {
         // 0.5.35: Google's Pixel "Iris" wallpaper (PixelWallpapers2025 premium_iris_dark, in the PixelOS image) with "PixelOS / 17" in Google Sans Flex (from the
         // image), in the top 40% so the Set up card never covers it.
         SystemFamily.PIXELOS -> if (wide) Heading(.07f, .108f, .751f, .488f) else Heading(.067f, .099f, .751f, .379f)
+        SystemFamily.RISINGOS -> if (wide) Heading(.07f, .108f, .751f, .488f) else Heading(.067f, .099f, .751f, .379f)
         else -> Heading(.1f, .2f, .9f, .6f)
     }
     /**

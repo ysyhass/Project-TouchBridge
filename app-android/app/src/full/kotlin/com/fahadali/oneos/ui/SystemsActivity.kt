@@ -149,11 +149,20 @@ internal object SystemsNav {
      */
     fun download(a: Activity, image: ImageRef) {
         val prefs = a.getSharedPreferences("download_mirror", Context.MODE_PRIVATE)
-        val mirrors = listOfNotNull(
-            Triple("sourceforge", a.getString(R.string.systems_mirror_sourceforge), image.mirrorUrl),
-            image.downloadUrl?.let { Triple("drive", a.getString(R.string.systems_mirror_drive), it) },
-            Triple("gofile", a.getString(R.string.systems_mirror_gofile), Images.GOFILE_FOLDER_URL),
-        )
+        // An image the SourceForge mirror does not hold (One UI 5.1, RisingOS) offers only its own link.
+        val mirrors = if (!image.onSourceForge) {
+            listOfNotNull(image.downloadUrl?.let { url ->
+                val host = if (url.contains("mediafire")) "mediafire" else "drive"
+                val label = if (host == "mediafire") "MediaFire" else a.getString(R.string.systems_mirror_drive)
+                Triple(host, label, url)
+            })
+        } else {
+            listOfNotNull(
+                image.mirrorUrl?.let { Triple("sourceforge", a.getString(R.string.systems_mirror_sourceforge), it) },
+                image.downloadUrl?.let { Triple("drive", a.getString(R.string.systems_mirror_drive), it) },
+                Triple("gofile", a.getString(R.string.systems_mirror_gofile), Images.GOFILE_FOLDER_URL),
+            )
+        }
         val last = prefs.getString("last", "sourceforge")
         val items = mirrors.sortedBy { if (it.first == last) 0 else 1 }
         AlertDialog.Builder(a).setTitle(a.getString(R.string.systems_mirror_title, image.name))
@@ -437,6 +446,7 @@ class SystemsFragment : Fragment() {
         }
     }
 
+    private fun artFor(image: ImageRef): Int = when (image.family) { com.fahadali.oneos.core.model.SystemFamily.RISINGOS -> R.drawable.os_risingos; com.fahadali.oneos.core.model.SystemFamily.PIXELOS -> R.drawable.os_pixelos; com.fahadali.oneos.core.model.SystemFamily.ONEUI -> R.drawable.os_oneui; else -> R.drawable.os_coloros }
     private fun redraw(force: Boolean = false) {
         if (navigatingAway) return
         val root = view ?: return
@@ -473,14 +483,12 @@ class SystemsFragment : Fragment() {
                 ?: available.firstOrNull { it.family == family && it.id != except } ?: fallback
         // oneos-oneui51 fork (Project TouchBridge): the catalogue holds only the One UI 5.1 guest (Galaxy S23).
         val oneui51 = image(com.fahadali.oneos.core.model.SystemFamily.ONEUI, Images.ONEUI51_S23)
-        val entries = listOfNotNull(
-            CatalogEntry(oneui51.name, oneui51, R.drawable.os_oneui, true),
-        )
+        val entries = available.map { CatalogEntry(it.name, it, artFor(it), true) }.ifEmpty { listOf(CatalogEntry(oneui51.name, oneui51, R.drawable.os_oneui, true)) }
 
         currentEntries = entries
         val state = if (revealed) carousel.layoutManager?.onSaveInstanceState() else null
         carousel.adapter = object : androidx.recyclerview.widget.RecyclerView.Adapter<CarouselHolder>() {
-            override fun getItemCount() = if (entries.size == 1) 1 else Int.MAX_VALUE
+            override fun getItemCount() = entries.size
             override fun onCreateViewHolder(parent: ViewGroup, type: Int): CarouselHolder =
                 CarouselHolder(android.widget.FrameLayout(parent.context))
             override fun onBindViewHolder(holder: CarouselHolder, position: Int) {
@@ -505,8 +513,8 @@ class SystemsFragment : Fragment() {
         if (!revealed) {
             initialDraw?.let { carousel.viewTreeObserver.removeOnPreDrawListener(it) }
             val family = CarouselSelection.family(ctx)
-            val selected = entries.indexOfFirst { it.image?.family == family }.takeIf { it >= 0 } ?: 2
-            val target = if (entries.size == 1) 0 else Int.MAX_VALUE / 2 - (Int.MAX_VALUE / 2 % entries.size) + selected
+            val selected = entries.indexOfFirst { it.image?.family == family }.takeIf { it >= 0 } ?: 0
+            val target = selected.coerceIn(0, maxOf(0, entries.size - 1))
             initialDraw = object : android.view.ViewTreeObserver.OnPreDrawListener {
                 private var oneCentred = false
                 override fun onPreDraw(): Boolean {
